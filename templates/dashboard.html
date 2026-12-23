@@ -481,12 +481,6 @@
         <p class="pred-item-val">{{ avoid_time }}</p>
       </div>
       <div class="pred-item">
-        <p class="pred-item-label">Income Risk</p>
-        <p class="pred-item-val" style="color:{% if income_loss > 0 %}var(--danger){% else %}var(--success){% endif %}">
-          {% if income_loss > 0 %}−₹{{ income_loss }}{% else %}None{% endif %}
-        </p>
-      </div>
-      <div class="pred-item">
         <p class="pred-item-label">Alert</p>
         <p class="pred-item-val" style="font-size:12px">{{ smart_alert }}</p>
       </div>

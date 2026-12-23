@@ -84,11 +84,11 @@
   {% else %}
   <div class="result-card fail-card">
     <span class="result-icon">⚠️</span>
-    <h1 class="result-title" style="color:var(--danger)">Already Claimed Today</h1>
+    <h1 class="result-title" style="color:var(--danger)">{{ status }}</h1>
     <p style="color:var(--muted); font-size:14px; margin-top:12px; line-height:1.6">
-      You have already filed a claim today.<br>Only one claim per day is allowed.
+      Your claim could not be approved automatically.
     </p>
-    <p style="color:var(--muted); font-size:13px; margin-top:16px">Come back tomorrow for a new claim.</p>
+    <p style="color:var(--muted); font-size:13px; margin-top:16px">Check Claims for the saved review status.</p>
   </div>
   {% endif %}
 

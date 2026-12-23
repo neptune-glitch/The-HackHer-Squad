@@ -474,19 +474,13 @@ def dashboard():
 
     fraud_status, fraud_score, fraud_reasons, fraud_confidence, trust_score = fraud_detection(worker[0])
 
-    # Prediction
+    # Use the risk model's probability for the forecast confidence.
     if risk_score >= 70:
-        prediction_confidence = random.randint(70, 90)
         prediction_message = "High disruption risk — consider rescheduling heavy outdoor work"
-        income_loss = random.randint(300, 700)
     elif risk_score >= 40:
-        prediction_confidence = random.randint(40, 69)
         prediction_message = "Moderate conditions — stay alert for weather updates"
-        income_loss = random.randint(0, 300)
     else:
-        prediction_confidence = random.randint(10, 39)
         prediction_message = "Conditions look favorable for work today"
-        income_loss = 0
 
     best_time = "6 AM – 10 AM" if weather['temp'] > 35 else "Anytime"
     avoid_time = "12 PM – 4 PM" if weather['temp'] > 35 else "None"
@@ -504,9 +498,9 @@ def dashboard():
         premium=premium, claim_triggered=claim_triggered,
         disruption_type=disruption_type, fraud_status=fraud_status,
         trust_score=trust_score,
-        prediction_confidence=prediction_confidence,
+        prediction_confidence=confidence,
         prediction_message=prediction_message,
-        income_loss=income_loss, best_time=best_time,
+        best_time=best_time,
         avoid_time=avoid_time, smart_alert=smart_alert
     )
 
@@ -663,22 +657,28 @@ def process_payout():
         cursor.execute('''INSERT INTO claims 
             (worker_id, disruption_type, amount, status, date, temp, rainfall, aqi)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)''',
-            (session['worker_id'], disruption_type, amount, "APPROVED ✅",
+            (session['worker_id'], disruption_type, amount, "PENDING",
              today, weather['temp'], weather['rainfall'], weather.get('aqi', 0))
         )
+        claim_id = cursor.lastrowid
         conn.commit()
-        success = True
-        transaction_id = f"HLX{random.randint(100000, 999999)}"
+        fraud_status, _, _, _, _ = fraud_detection(session['worker_id'])
+        cursor.execute('UPDATE claims SET status=? WHERE id=?', (fraud_status, claim_id))
+        conn.commit()
+        success = "APPROVED" in fraud_status
+        transaction_id = f"HLX{random.randint(100000, 999999)}" if success else None
+        status = fraud_status
     else:
         success = False
         transaction_id = None
+        status = "DUPLICATE REQUEST"
 
     conn.close()
 
     return render_template('payout_success.html',
         worker=worker, disruption_type=disruption_type,
         amount=amount, success=success,
-        transaction_id=transaction_id, upi_id=worker[4]
+        transaction_id=transaction_id, upi_id=worker[4], status=status
     )
 
 # ─── ADMIN LOGIN ─────────────────────────────────────────

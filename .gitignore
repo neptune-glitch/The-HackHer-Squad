@@ -2,3 +2,4 @@
 helix.db
 __pycache__/
 *.pyc
+gigshield.db
